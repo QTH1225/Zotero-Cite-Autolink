@@ -1,0 +1,20 @@
+{
+  "manifest_version": 2,
+  "name": "Zotero Cite AutoLink",
+  "version": "0.2.2",
+  "description": "Lightweight Zotero plugin that injects native RTF bookmarks and internal hyperlinks for numeric and author-date citations, plus one-click re-linking for existing documents.",
+  "author": "zotero-cite-autolink contributors",
+  "homepage_url": "https://github.com/QTH1225/Zotero-Cite-Autolink",
+  "icons": {
+    "48": "icons/icon-48.png",
+    "96": "icons/icon-96.png"
+  },
+  "applications": {
+    "zotero": {
+      "id": "zotero-cite-autolink@zotero-cite-autolink.local",
+      "update_url": "https://github.com/QTH1225/Zotero-Cite-Autolink/releases/latest/download/update.json",
+      "strict_min_version": "7.0",
+      "strict_max_version": "10.*"
+    }
+  }
+}
