@@ -10,6 +10,7 @@
   <img src="https://img.shields.io/badge/Zotero-7--10-CC2936?logo=zotero&logoColor=white" alt="Zotero 7-10" />
   <a href="https://github.com/QTH1225/Zotero-Cite-Autolink/releases"><img src="https://img.shields.io/github/downloads/QTH1225/Zotero-Cite-Autolink/total?color=brightgreen" alt="Downloads" /></a>
   <a href="https://github.com/QTH1225/Zotero-Cite-Autolink/stargazers"><img src="https://img.shields.io/github/stars/QTH1225/Zotero-Cite-Autolink?style=flat" alt="GitHub Stars" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPLv3-blue.svg" alt="License: GPL v3" /></a>
 </p>
 
 <p align="center">
@@ -79,3 +80,7 @@ GitHub Actions (`.github/workflows/release.yml`) automatically runs syntax check
     <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=QTH1225/Zotero-Cite-Autolink&type=Date" />
   </picture>
 </a>
+
+## License
+
+This project is licensed under the [GNU General Public License v3.0](LICENSE).
