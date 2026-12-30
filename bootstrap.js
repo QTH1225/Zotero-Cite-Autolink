@@ -1,5 +1,5 @@
 /*
- * Zotero Cite AutoLink (v0.2.5)
+ * Zotero Cite AutoLink (v0.2.6)
  * Lightweight, zero-dependency Zotero 7-10 bootstrapped plugin.
  *
  * Features:
@@ -10,7 +10,7 @@
  *   - Compact Tools -> Cite AutoLink submenu
  */
 
-var PLUGIN_VERSION = "0.2.5";
+var PLUGIN_VERSION = "0.2.6";
 
 var PREF_ENABLED = "extensions.zotero-cite-autolink.enabled";
 var PREF_AUTHOR_DATE = "extensions.zotero-cite-autolink.linkAuthorDate";
@@ -20,6 +20,8 @@ var PREF_DEBUG = "extensions.zotero-cite-autolink.debug";
 
 var INTEGRATION_TYPE_ITEM = 1;
 var INTEGRATION_TYPE_BIBLIOGRAPHY = 2;
+var FORCE_CITATIONS_FALSE = 0;
+var FORCE_CITATIONS_REGENERATE = 1;
 var FORCE_CITATIONS_RESET_TEXT = 2;
 
 var _origSetText = null;

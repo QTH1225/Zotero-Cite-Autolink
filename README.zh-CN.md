@@ -26,7 +26,7 @@
 
 ## 下载与安装
 
-1. 直接下载仓库中的 **[`dist/zotero-cite-autolink-0.2.5.xpi`](dist/zotero-cite-autolink-0.2.5.xpi)**（或从 [GitHub Releases](https://github.com/QTH1225/Zotero-Cite-Autolink/releases/latest) 下载最新版本）。
+1. 直接下载仓库中的 **[`dist/zotero-cite-autolink-0.2.6.xpi`](dist/zotero-cite-autolink-0.2.6.xpi)**（或从 [GitHub Releases](https://github.com/QTH1225/Zotero-Cite-Autolink/releases/latest) 下载最新版本）。
 2. 打开 Zotero → **工具 → 插件**（Tools → Add-ons）。
 3. 点击右上角 **⚙️ 齿轮图标** → **Install Plugin From File…（从文件安装插件）**，选中下载的 `.xpi` 文件。
 4. 回到 Zotero 主窗口，可在 **工具 → `Cite AutoLink ▸`** 看到插件子菜单。
