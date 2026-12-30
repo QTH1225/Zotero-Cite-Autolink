@@ -17,7 +17,7 @@ A lightweight (~27 KB), zero-dependency **Zotero 7–10** plugin that turns stat
 
 ## Download & Install
 
-1. Download **`dist/zotero-cite-autolink-0.2.2.xpi`** (or from [GitHub Releases](https://github.com/QTH1225/Zotero-Cite-Autolink/releases/latest)).
+1. Download **`dist/zotero-cite-autolink-0.2.5.xpi`** (or from [GitHub Releases](https://github.com/QTH1225/Zotero-Cite-Autolink/releases/latest)).
 2. Open Zotero → **Tools → Add-ons** (Plugins Manager).
 3. Click the **gear icon (⚙️)** in the top-right corner → **Install Plugin From File…** and select the downloaded `.xpi`.
 4. Open Zotero's main window and check **Tools → Cite AutoLink ▸**.
@@ -38,6 +38,7 @@ A lightweight (~27 KB), zero-dependency **Zotero 7–10** plugin that turns stat
   - `Force re-link active document`
   - `Auto-link numeric citations` (default: on)
   - `Auto-link author-date citations (year)` (default: on)
+  - `Bi-directional links (bibliography -> body)` (default: on)
   - `Keep plain text style (no underline)` (default: on)
   - `Debug logging` (default: off)
 

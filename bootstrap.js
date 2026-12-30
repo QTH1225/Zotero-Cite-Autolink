@@ -1,5 +1,5 @@
 /*
- * Zotero Cite AutoLink (v0.2.0)
+ * Zotero Cite AutoLink (v0.2.5)
  * Lightweight, zero-dependency Zotero 7-10 bootstrapped plugin.
  *
  * Features:
@@ -10,8 +10,11 @@
  *   - Compact Tools -> Cite AutoLink submenu
  */
 
+var PLUGIN_VERSION = "0.2.5";
+
 var PREF_ENABLED = "extensions.zotero-cite-autolink.enabled";
 var PREF_AUTHOR_DATE = "extensions.zotero-cite-autolink.linkAuthorDate";
+var PREF_BACK_LINKS = "extensions.zotero-cite-autolink.backLinks";
 var PREF_KEEP_PLAIN = "extensions.zotero-cite-autolink.keepPlainStyle";
 var PREF_DEBUG = "extensions.zotero-cite-autolink.debug";
 
@@ -31,6 +34,7 @@ var _addedElements = [];
 var _rootURI = "";
 var _forceRelinkOnce = false;
 var _lastAgent = null;
+var _runStats = null;
 
 function log(msg) {
   var debugOn = false;
@@ -181,9 +185,20 @@ function patchedExecCommand(agent, command, docId, templateVersion) {
 }
 
 function patchedUpdateDocument(forceCitations, forceBibliography, ignoreCitationChanges) {
+  var enabled = Boolean(getPref(PREF_ENABLED, true));
+  var shouldForceReset =
+    _forceRelinkOnce || (enabled && Boolean(forceBibliography) && forceCitations === FORCE_CITATIONS_REGENERATE);
   if (_forceRelinkOnce) {
     _forceRelinkOnce = false;
-    log("Force re-link active: overriding forceCitations=RESET_TEXT, forceBibliography=true");
+  }
+  if (shouldForceReset) {
+    log(
+      "Force-resetting all citations (forceCitations=" +
+        forceCitations +
+        " -> RESET_TEXT, forceBibliography=" +
+        Boolean(forceBibliography) +
+        ")"
+    );
     return _origUpdateDocument.call(this, FORCE_CITATIONS_RESET_TEXT, true, Boolean(ignoreCitationChanges));
   }
   return _origUpdateDocument.apply(this, arguments);
@@ -202,10 +217,40 @@ function patchedGetCiteprocBibliography(citeproc) {
   return bib;
 }
 
+function buildFirstCitationBookmarkMap(session) {
+  var map = {};
+  if (!session || !session.citationsByIndex || !_rtfLinker) return map;
+  var indices = Object.keys(session.citationsByIndex)
+    .map(function (k) {
+      return Number(k);
+    })
+    .filter(function (n) {
+      return !isNaN(n);
+    })
+    .sort(function (a, b) {
+      return a - b;
+    });
+  for (var i = 0; i < indices.length; i++) {
+    var cit = session.citationsByIndex[indices[i]];
+    if (!cit || !cit.citationID || !Array.isArray(cit.citationItems)) continue;
+    var citBm = _rtfLinker.safeCitationBookmark(cit.citationID);
+    for (var j = 0; j < cit.citationItems.length; j++) {
+      var ci = cit.citationItems[j];
+      if (!ci || ci.id === null || typeof ci.id === "undefined") continue;
+      var key = String(ci.id);
+      if (!map[key]) {
+        map[key] = citBm;
+      }
+    }
+  }
+  return map;
+}
+
 function patchedSetText(text) {
   try {
     var enabled = Boolean(getPref(PREF_ENABLED, true));
     var linkAuthorDate = Boolean(getPref(PREF_AUTHOR_DATE, true));
+    var backLinks = Boolean(getPref(PREF_BACK_LINKS, true));
     var keepPlainStyle = Boolean(getPref(PREF_KEEP_PLAIN, true));
     var session = Zotero.Integration && Zotero.Integration.currentSession;
 
@@ -215,8 +260,16 @@ function patchedSetText(text) {
       var isAuthorDate = fmt === "author-date";
 
       if (this.type === INTEGRATION_TYPE_BIBLIOGRAPHY) {
+        var entryIds = _bibEntryIdsBySession.get(session) || null;
+        var backBookmarks = backLinks ? buildFirstCitationBookmarkMap(session) : null;
         if (isNumeric || fmt === null) {
-          var bibRes = _rtfLinker.linkBibliographyRTF(text, { mode: "numeric" });
+          var bibRes = _rtfLinker.linkBibliographyRTF(text, {
+            mode: "numeric",
+            entryIds: entryIds,
+            backBookmarks: backBookmarks,
+            backLinks: backLinks,
+            keepPlainStyle: keepPlainStyle,
+          });
           log(
             "BIB[numeric] fmt=" +
               fmt +
@@ -224,33 +277,52 @@ function patchedSetText(text) {
               bibRes.changed +
               " count=" +
               bibRes.bookmarkedCount +
+              " back=" +
+              bibRes.backLinkedCount +
               (bibRes.skippedReason ? " skip=" + bibRes.skippedReason : "")
           );
           if (bibRes.changed) {
             text = bibRes.rtf;
+            if (_runStats) {
+              _runStats.bibEntries += bibRes.bookmarkedCount;
+              _runStats.backLinks += bibRes.backLinkedCount;
+            }
           }
         } else if (isAuthorDate && linkAuthorDate) {
-          var entryIds = _bibEntryIdsBySession.get(session) || null;
           var adBibRes = _rtfLinker.linkBibliographyRTF(text, {
             mode: "author-date",
             entryIds: entryIds,
+            backBookmarks: backBookmarks,
+            backLinks: backLinks,
+            keepPlainStyle: keepPlainStyle,
           });
           log(
             "BIB[author-date] changed=" +
               adBibRes.changed +
               " count=" +
               adBibRes.bookmarkedCount +
+              " back=" +
+              adBibRes.backLinkedCount +
               (adBibRes.skippedReason ? " skip=" + adBibRes.skippedReason : "")
           );
           if (adBibRes.changed) {
             text = adBibRes.rtf;
+            if (_runStats) {
+              _runStats.bibEntries += adBibRes.bookmarkedCount;
+              _runStats.backLinks += adBibRes.backLinkedCount;
+            }
           }
         }
       } else if (this.type === INTEGRATION_TYPE_ITEM) {
+        var citObj = findCitationForField(session, this);
+        var citationBookmark =
+          backLinks && citObj && citObj.citationID ? _rtfLinker.safeCitationBookmark(citObj.citationID) : null;
+
         if (fmt === null || isNumeric) {
           var citRes = _rtfLinker.linkCitationRTF(text, {
             keepPlainStyle: keepPlainStyle,
             allowBareNumeric: isNumeric && isBareNumericStyle(session),
+            citationBookmark: citationBookmark,
           });
           log(
             "CIT[numeric] fmt=" +
@@ -259,17 +331,19 @@ function patchedSetText(text) {
               citRes.changed +
               " count=" +
               citRes.linkedCount +
+              (citationBookmark ? " bm=" + citationBookmark : "") +
               (citRes.skippedReason ? " skip=" + citRes.skippedReason : "")
           );
           if (citRes.changed) {
             text = citRes.rtf;
+            if (_runStats) _runStats.citations += 1;
           }
         } else if (isAuthorDate && linkAuthorDate) {
-          var citObj = findCitationForField(session, this);
           var rawItems = (citObj && citObj.citationItems) || [];
           var items = rawItems.map(extractItemMeta);
           var adCitRes = _rtfLinker.linkAuthorDateCitationRTF(text, items, {
             keepPlainStyle: keepPlainStyle,
+            citationBookmark: citationBookmark,
           });
           log(
             "CIT[author-date] items=" +
@@ -278,10 +352,12 @@ function patchedSetText(text) {
               adCitRes.changed +
               " count=" +
               adCitRes.linkedCount +
+              (citationBookmark ? " bm=" + citationBookmark : "") +
               (adCitRes.skippedReason ? " skip=" + adCitRes.skippedReason : "")
           );
           if (adCitRes.changed) {
             text = adCitRes.rtf;
+            if (_runStats) _runStats.citations += 1;
           }
         }
       }
@@ -297,8 +373,25 @@ async function forceRelinkActiveDocument() {
   var agent = getDefaultAgent();
   log("Triggering force re-link with agent=" + agent);
   _forceRelinkOnce = true;
+  _runStats = { citations: 0, bibEntries: 0, backLinks: 0 };
   try {
     await Zotero.Integration.execCommand(agent, "refresh", null);
+    try {
+      var stats = _runStats;
+      var pw = new Zotero.ProgressWindow({ closeOnClick: true });
+      pw.changeHeadline("Zotero Cite AutoLink v" + PLUGIN_VERSION);
+      pw.addDescription(
+        "Citations linked: " +
+          stats.citations +
+          " | Bib entries: " +
+          stats.bibEntries +
+          " (back-links: " +
+          stats.backLinks +
+          ")"
+      );
+      pw.show();
+      pw.startCloseTimer(4500);
+    } catch (eToast) {}
   } catch (e) {
     Zotero.logError(e);
     try {
@@ -310,6 +403,7 @@ async function forceRelinkActiveDocument() {
     } catch (e2) {}
   } finally {
     _forceRelinkOnce = false;
+    _runStats = null;
   }
 }
 
@@ -347,6 +441,7 @@ function addToolsMenuItems(window) {
       var pairs = [
         ["zotero-cite-autolink-enable", PREF_ENABLED, true],
         ["zotero-cite-autolink-authordate", PREF_AUTHOR_DATE, true],
+        ["zotero-cite-autolink-backlinks", PREF_BACK_LINKS, true],
         ["zotero-cite-autolink-plain", PREF_KEEP_PLAIN, true],
         ["zotero-cite-autolink-debug", PREF_DEBUG, false],
       ];
@@ -376,6 +471,12 @@ function addToolsMenuItems(window) {
       PREF_AUTHOR_DATE,
       true
     );
+    var miBack = makeCheckItem(
+      "zotero-cite-autolink-backlinks",
+      "Bi-directional links (bibliography -> body)",
+      PREF_BACK_LINKS,
+      true
+    );
     var miPlain = makeCheckItem(
       "zotero-cite-autolink-plain",
       "Keep plain text style (no underline)",
@@ -394,6 +495,7 @@ function addToolsMenuItems(window) {
     popup.appendChild(innerSep1);
     popup.appendChild(miEnable);
     popup.appendChild(miAD);
+    popup.appendChild(miBack);
     popup.appendChild(miPlain);
     popup.appendChild(innerSep2);
     popup.appendChild(miDebug);
@@ -429,6 +531,7 @@ async function startup(data, reason) {
   var defaults = [
     [PREF_ENABLED, true],
     [PREF_AUTHOR_DATE, true],
+    [PREF_BACK_LINKS, true],
     [PREF_KEEP_PLAIN, true],
     [PREF_DEBUG, false],
   ];
@@ -439,7 +542,7 @@ async function startup(data, reason) {
   }
 
   var scope = {};
-  Services.scriptloader.loadSubScript(_rootURI + "src/rtf-linker.js", scope);
+  Services.scriptloader.loadSubScript(_rootURI + "src/rtf-linker.js?v=" + PLUGIN_VERSION, scope);
   _rtfLinker = scope.ZoteroCiteAutoLinkRTF || globalThis.ZoteroCiteAutoLinkRTF;
   if (!_rtfLinker) {
     Zotero.debug("[CiteAutoLink] ERROR: Failed to load src/rtf-linker.js");
@@ -482,7 +585,7 @@ async function startup(data, reason) {
       Zotero.Integration.Field.prototype.setText = patchedSetText;
     }
 
-    Zotero.debug("[CiteAutoLink] v0.2.0 hooks installed");
+    Zotero.debug("[CiteAutoLink] v" + PLUGIN_VERSION + " hooks installed");
   }
 
   var windows = Zotero.getMainWindows ? Zotero.getMainWindows() : [];

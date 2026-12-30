@@ -3,8 +3,8 @@
     "zotero-cite-autolink@zotero-cite-autolink.local": {
       "updates": [
         {
-          "version": "0.2.2",
-          "update_link": "https://github.com/QTH1225/Zotero-Cite-Autolink/releases/download/v0.2.2/zotero-cite-autolink-0.2.2.xpi",
+          "version": "0.2.5",
+          "update_link": "https://github.com/QTH1225/Zotero-Cite-Autolink/releases/download/v0.2.5/zotero-cite-autolink-0.2.5.xpi",
           "applications": {
             "zotero": {
               "strict_min_version": "7.0",

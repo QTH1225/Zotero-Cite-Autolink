@@ -17,7 +17,7 @@
 
 ## 下载与安装
 
-1. 直接下载仓库中的 **[`dist/zotero-cite-autolink-0.2.2.xpi`](dist/zotero-cite-autolink-0.2.2.xpi)**（或从 [GitHub Releases](https://github.com/QTH1225/Zotero-Cite-Autolink/releases/latest) 下载最新版本）。
+1. 直接下载仓库中的 **[`dist/zotero-cite-autolink-0.2.5.xpi`](dist/zotero-cite-autolink-0.2.5.xpi)**（或从 [GitHub Releases](https://github.com/QTH1225/Zotero-Cite-Autolink/releases/latest) 下载最新版本）。
 2. 打开 Zotero → **工具 → 插件**（Tools → Add-ons）。
 3. 点击右上角 **⚙️ 齿轮图标** → **Install Plugin From File…（从文件安装插件）**，选中下载的 `.xpi` 文件。
 4. 回到 Zotero 主窗口，可在 **工具 → `Cite AutoLink ▸`** 看到插件子菜单。
@@ -38,6 +38,7 @@
   - `Force re-link active document`（老文档一键重链）
   - `Auto-link numeric citations`（顺序编码自动跳转，默认开）
   - `Auto-link author-date citations (year)`（著者-出版年年份自动跳转，默认开）
+  - `Bi-directional links (bibliography -> body)`（双向跳转：文末参考文献跳回正文首次引用处，默认开）
   - `Keep plain text style (no underline)`（保留正文样式、无下划线，默认开）
   - `Debug logging`（调试日志，默认关）
 
