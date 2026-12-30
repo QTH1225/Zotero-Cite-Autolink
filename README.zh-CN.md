@@ -5,6 +5,14 @@
 <h1 align="center">Zotero Cite AutoLink</h1>
 
 <p align="center">
+  <a href="https://github.com/QTH1225/Zotero-Cite-Autolink/releases/latest"><img src="https://img.shields.io/github/v/release/QTH1225/Zotero-Cite-Autolink?color=blue" alt="Latest Release" /></a>
+  <a href="https://github.com/QTH1225/Zotero-Cite-Autolink/actions/workflows/release.yml"><img src="https://github.com/QTH1225/Zotero-Cite-Autolink/actions/workflows/release.yml/badge.svg" alt="Build & Test" /></a>
+  <img src="https://img.shields.io/badge/Zotero-7--10-CC2936?logo=zotero&logoColor=white" alt="Zotero 7-10" />
+  <a href="https://github.com/QTH1225/Zotero-Cite-Autolink/releases"><img src="https://img.shields.io/github/downloads/QTH1225/Zotero-Cite-Autolink/total?color=brightgreen" alt="Downloads" /></a>
+  <a href="https://github.com/QTH1225/Zotero-Cite-Autolink/stargazers"><img src="https://img.shields.io/github/stars/QTH1225/Zotero-Cite-Autolink?style=flat" alt="GitHub Stars" /></a>
+</p>
+
+<p align="center">
   <a href="README.md">English</a> | <strong>简体中文</strong>
 </p>
 
@@ -61,3 +69,13 @@ node --test tests/rtf-linker.test.js
 ```
 
 GitHub Actions（`.github/workflows/release.yml`）会在推送/打 tag 时自动执行语法检查、单元测试并打包 `.xpi`。
+
+## Star History
+
+<a href="https://www.star-history.com/#QTH1225/Zotero-Cite-Autolink&Date">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=QTH1225/Zotero-Cite-Autolink&type=Date&theme=dark" />
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=QTH1225/Zotero-Cite-Autolink&type=Date" />
+    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=QTH1225/Zotero-Cite-Autolink&type=Date" />
+  </picture>
+</a>
